@@ -1,5 +1,5 @@
 {
-    "shell-version": ["3.32"],
+    "shell-version": ["42"],
     "uuid": "redmineIssues@UshakovVasilii_Github.yahoo.com",
     "name": "Redmine Issues",
     "description": "Monitoring Redmine issues by REST API",

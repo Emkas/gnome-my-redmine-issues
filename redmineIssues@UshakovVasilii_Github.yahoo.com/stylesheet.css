@@ -2,13 +2,24 @@
     font-style: oblique;
 }
 
+.ri-popup-status-menu-item, .ri-popup-status-menu-item-new {
+    padding-right: 1em;
+}
+
 .ri-popup-menu-item-status-labels {
-    spacing: 1em;
+    gap: 1em;
 }
 
 .ri-issue-icon {
-    icon-size: 1.09em;
-    padding: 0 5px;
+    min-width: 1.2em;
+    min-height: 1.2em;
+    padding: 0 4px;
+    icon-size: 1.2em;
+}
+
+.ri-issue-icon StIcon {
+    width: 1.2em;
+    height: 1.2em;
 }
 
 .ri-issue-label-unread {
@@ -28,5 +39,15 @@
 }
 
 .ri-dialog-message {
-    max-width : 600px;
+    max-width: 600px;
+}
+
+/* Horizontal row: icon + label */
+.ri-command-button-row {
+    spacing: 0.5em;
+    min-height: 1.5em;
+}
+
+.ri-command-button-label {
+    font-size: 0.85em;
 }

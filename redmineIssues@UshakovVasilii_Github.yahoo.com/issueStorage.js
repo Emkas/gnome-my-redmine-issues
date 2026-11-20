@@ -1,100 +1,149 @@
-const Lang = imports.lang;
-const Shell = imports.gi.Shell;
-const Gio = imports.gi.Gio;
 const GLib = imports.gi.GLib;
+const Gio = imports.gi.Gio;
 
 const ExtensionUtils = imports.misc.extensionUtils;
 const Me = ExtensionUtils.getCurrentExtension();
-const Сonstants = Me.imports.constants;
+const Constants = Me.imports.constants;
 
-const IssueStorage = class {
+var IssueStorage = class {
 
     constructor() {
 
         let path = GLib.build_pathv('/', [GLib.get_user_data_dir(), 'redmine-issues']);
-        if(!GLib.file_test(path, GLib.FileTest.EXISTS))
-            GLib.mkdir_with_parents(path, 493);
+        if (!GLib.file_test(path, GLib.FileTest.EXISTS))
+            GLib.mkdir_with_parents(path, 0o755);
 
         this._issuesPath = GLib.build_filenamev([path, 'issues.json']);
         this._issuesIgnorePath = GLib.build_filenamev([path, 'issues-ignore.json']);
-        if(!GLib.file_test(this._issuesPath, GLib.FileTest.EXISTS))
+        if (!GLib.file_test(this._issuesPath, GLib.FileTest.EXISTS))
             GLib.file_set_contents(this._issuesPath, '');
-        if(!GLib.file_test(this._issuesIgnorePath, GLib.FileTest.EXISTS))
+        if (!GLib.file_test(this._issuesIgnorePath, GLib.FileTest.EXISTS))
             GLib.file_set_contents(this._issuesIgnorePath, '');
 
         this._load();
     }
 
-    _load(){
-        let issuesFile = Gio.file_new_for_path(this._issuesPath);
-        let issuesData = Shell.get_file_contents_utf8_sync(issuesFile.get_path());
-        if(issuesData){
-            this.issues = JSON.parse(issuesData);
-
-            for(let i in this.issues) {
-                if(this.issues[i].ri_bookmark==undefined){
-                    this.issues[i].ri_bookmark=true;
-                    this._hasChanges=true;
-                }
+    _load() {
+        let issuesData = null;
+        try {
+            let result = GLib.file_get_contents(this._issuesPath);
+            if (result) {
+                issuesData = result[1];
             }
-            this.save();
+        } catch (e) {
+            issuesData = null;
+        }
 
+        if (issuesData) {
+            let dataString = "";
+            if (issuesData instanceof Uint8Array) {
+                dataString = new TextDecoder().decode(issuesData);
+            } else if (typeof issuesData === "string") {
+                dataString = issuesData;
+            } else {
+                dataString = String(issuesData);
+            }
+
+            if (dataString && dataString.trim() !== "") {
+                try {
+                    this.issues = JSON.parse(dataString);
+                } catch (e) {
+                    log("[redmine-issues] Error parsing issues.json: " + e.message);
+                    this.issues = {};
+                }
+
+                if (this.issues) {
+                    for (let i in this.issues) {
+                        if (this.issues[i].ri_bookmark == undefined) {
+                            this.issues[i].ri_bookmark = true;
+                            this._hasChanges = true;
+                        }
+                    }
+                    this.save();
+                } else {
+                    this.issues = {};
+                }
+            } else {
+                this.issues = {};
+            }
         } else {
             this.issues = {};
         }
 
-        let issuesIgnoreFile = Gio.file_new_for_path(this._issuesIgnorePath);
-        let issuesIgnoreData = Shell.get_file_contents_utf8_sync(issuesIgnoreFile.get_path());
+        let issuesIgnoreData = null;
+        try {
+            let result = GLib.file_get_contents(this._issuesIgnorePath);
+            if (result) {
+                issuesIgnoreData = result[1];
+            }
+        } catch (e) {
+            issuesIgnoreData = null;
+        }
 
-        if(issuesIgnoreData){
-            this.issuesIgnore = JSON.parse(issuesIgnoreData);
+        if (issuesIgnoreData) {
+            let ignoreString = "";
+            if (issuesIgnoreData instanceof Uint8Array) {
+                ignoreString = new TextDecoder().decode(issuesIgnoreData);
+            } else if (typeof issuesIgnoreData === "string") {
+                ignoreString = issuesIgnoreData;
+            } else {
+                ignoreString = String(issuesIgnoreData);
+            }
+
+            if (ignoreString && ignoreString.trim() !== "") {
+                try {
+                    this.issuesIgnore = JSON.parse(ignoreString);
+                } catch (e) {
+                    log("[redmine-issues] Error parsing issues-ignore.json: " + e.message);
+                    this.issuesIgnore = [];
+                }
+            } else {
+                this.issuesIgnore = [];
+            }
         } else {
             this.issuesIgnore = [];
         }
     }
 
-    _debug(message){
-        if(this.debugEnabled)
-            global.log('[redmine-issues] ' + message);
+    _debug(message) {
+        if (this.debugEnabled)
+            log('[redmine-issues] ' + message);
     }
 
-    save(){
-        if(!this._hasChanges){
+    save() {
+        if (!this._hasChanges) {
             this._debug('Nothing to save');
             return;
         }
         this._debug('Saving...');
         this._saveFile(this._issuesPath, this.issues);
 
-        if(this._hasIgnoreChanges){
+        if (this._hasIgnoreChanges) {
             this._debug('Saving ignore file...');
             this._saveFile(this._issuesIgnorePath, this.issuesIgnore);
-            this._hasIgnoreChanges=false;
+            this._hasIgnoreChanges = false;
         }
 
         this._hasChanges = false;
         this._debug('Issues saved');
     }
 
-    cleanIgnoreList(){
+    cleanIgnoreList() {
         this._debug('Clean ignore list...');
         this.issuesIgnore = [];
         this._saveFile(this._issuesIgnorePath, this.issuesIgnore);
     }
 
-    _saveFile(path, data){
-        let file = Gio.file_new_for_path(path);
-        let out = file.replace(null, false, Gio.FileCreateFlags.NONE, null);
-        Shell.write_string_to_stream(out, JSON.stringify(data, null, '\t'));
-        out.close(null);
+    _saveFile(path, data) {
+        GLib.file_set_contents(path, JSON.stringify(data, null, '\t'));
     }
 
-    updateIssue(issue){
+    updateIssue(issue) {
         let oldIssue = this.issues[issue.id];
-        if(!oldIssue)
+        if (!oldIssue)
             return false;
 
-        if(issue.ri_bookmark==undefined)
+        if (issue.ri_bookmark == undefined)
             issue.ri_bookmark = oldIssue.ri_bookmark;
 
         this.issues[issue.id] = issue;
@@ -102,36 +151,36 @@ const IssueStorage = class {
         return true;
     }
 
-    updateIssueToRead(issueId){
+    updateIssueToRead(issueId) {
         let issue = this.issues[issueId];
-        if(!issue.unread_fields || issue.unread_fields.length == 0)
+        if (!issue.unread_fields || issue.unread_fields.length == 0)
             return false;
         issue.unread_fields = [];
         return this.updateIssue(issue);
     }
 
-    addIssue(issue, force){
-        if(this.issues[issue.id])
+    addIssue(issue, force) {
+        if (this.issues[issue.id])
             return false;
 
-        if(force){
+        if (force) {
             let i = this.issuesIgnore.indexOf(issue.id);
             if (i > -1) {
                 this.issuesIgnore.splice(i, 1);
                 this._hasIgnoreChanges = true;
             }
-        } else if(this.issuesIgnore.indexOf(issue.id) > -1){
+        } else if (this.issuesIgnore.indexOf(issue.id) > -1) {
             this._debug('#' + issue.id + ' ignored');
             return false;
         }
 
-        if(issue.ri_bookmark == undefined)
+        if (issue.ri_bookmark == undefined)
             issue.ri_bookmark = false;
 
         issue.unread_fields = ['subject'];
-        Сonstants.LABEL_KEYS.forEach(function(key){
+        Constants.LABEL_KEYS.forEach(key => {
             let value = issue[key];
-            if(value || value==0)
+            if (value || value == 0)
                 issue.unread_fields.push(key);
         });
 
@@ -141,7 +190,7 @@ const IssueStorage = class {
     }
 
     removeIssue(issueId, force) {
-        if(force){
+        if (force) {
             let i = this.issuesIgnore.indexOf(issueId);
             if (i < 0) {
                 this._debug('Add #' + issueId + ' to ignore list');
@@ -160,27 +209,27 @@ const IssueStorage = class {
         return true;
     }
 
-    updateIssueUnreadFields(newIssue){
+    updateIssueUnreadFields(newIssue) {
         let oldIssue = this.issues[newIssue.id];
-        if(oldIssue.updated_on == newIssue.updated_on)
+        if (oldIssue.updated_on == newIssue.updated_on)
             return false;
 
         newIssue.unread_fields = oldIssue.unread_fields;
-        if(!newIssue.unread_fields)
+        if (!newIssue.unread_fields)
             newIssue.unread_fields = [];
-        Сonstants.LABEL_KEYS.forEach(Lang.bind(this, function(key){
-            if(key == 'done_ratio' && (newIssue.done_ratio || newIssue.done_ratio==0) && oldIssue.done_ratio != newIssue.done_ratio){
-                if(newIssue.unread_fields.indexOf(key) < 0)
+        Constants.LABEL_KEYS.forEach(key => {
+            if (key == 'done_ratio' && (newIssue.done_ratio || newIssue.done_ratio == 0) && oldIssue.done_ratio != newIssue.done_ratio) {
+                if (newIssue.unread_fields.indexOf(key) < 0)
                     newIssue.unread_fields.push(key);
-            } else if(newIssue[key] && (!oldIssue[key] || oldIssue[key].id != newIssue[key].id)) {
-                if(newIssue.unread_fields.indexOf(key) < 0)
+            } else if (newIssue[key] && (!oldIssue[key] || oldIssue[key].id != newIssue[key].id)) {
+                if (newIssue.unread_fields.indexOf(key) < 0)
                     newIssue.unread_fields.push(key);
             }
-        }));
+        });
 
-        if(oldIssue.subject != newIssue.subject && newIssue.unread_fields.indexOf('subject') < 0)
+        if (oldIssue.subject != newIssue.subject && newIssue.unread_fields.indexOf('subject') < 0)
             newIssue.unread_fields.push('subject');
-        if(oldIssue.updated_on != newIssue.updated_on && newIssue.unread_fields.indexOf('updated_on') < 0)
+        if (oldIssue.updated_on != newIssue.updated_on && newIssue.unread_fields.indexOf('updated_on') < 0)
             newIssue.unread_fields.push('updated_on');
 
         this.updateIssue(newIssue);

@@ -1,5 +1,5 @@
+const GObject = imports.gi.GObject;
 const Clutter = imports.gi.Clutter;
-const Lang = imports.lang;
 const St = imports.gi.St;
 
 const ModalDialog = imports.ui.modalDialog;
@@ -7,10 +7,11 @@ const ModalDialog = imports.ui.modalDialog;
 const Gettext = imports.gettext.domain('redmine-issues');
 const _ = Gettext.gettext;
 
-const ConfirmDialog = class extends ModalDialog.ModalDialog {
+var ConfirmDialog = GObject.registerClass(
+class ConfirmDialog extends ModalDialog.ModalDialog {
 
-    constructor(title, message, callback) {
-        super();
+    _init(title, message, callback) {
+        super._init();
         this._callback = callback;
 
         this.contentLayout.add(
@@ -19,8 +20,8 @@ const ConfirmDialog = class extends ModalDialog.ModalDialog {
         this.contentLayout.add(new St.Label({text: message, style_class: 'ri-dialog-message'}));
 
         this.setButtons([
-            { label: _('Cancel'), action: Lang.bind(this, this.close), key: Clutter.Escape},
-            { label: _('Ok'), action: Lang.bind(this, this._onOkButton), key: Clutter.Return }
+            {label: _('Cancel'), action: () => this.close(), key: Clutter.KEY_Escape},
+            {label: _('Ok'), action: () => this._onOkButton(), key: Clutter.KEY_Return}
         ]);
     }
 
@@ -28,4 +29,4 @@ const ConfirmDialog = class extends ModalDialog.ModalDialog {
         this._callback();
         this.close();
     }
-};
+});
