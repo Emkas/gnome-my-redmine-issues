@@ -167,13 +167,13 @@ function enable() {
             _addCommandMenuItem() {
                 this.commands = new Commands.Commands();
                 this.commands.setMinWidth(this._settings.get_int('min-menu-item-width'));
-                this.commands.addIssueButton.connect('clicked', this._addIssueClicked.bind(this));
-                this.commands.preferencesButton.connect('clicked', this._openAppPreferences.bind(this));
-                this.commands.refreshButton.connect('clicked', this._refreshButtonClicked.bind(this));
-                this.commands.removeAllButton.connect('clicked', this._removeAllClicked.bind(this));
-                this.commands.markAllReadButton.connect('clicked', this._markAllReadClicked.bind(this));
-                this.commands.cleanIgnoreListButton.connect('clicked', this._cleanIgnoreListClicked.bind(this));
-                this.menu.addMenuItem(this.commands.commandMenuItem);
+                this.commands.addIssueButton.connect('activate', this._addIssueClicked.bind(this));
+                this.commands.preferencesButton.connect('activate', this._openAppPreferences.bind(this));
+                this.commands.refreshButton.connect('activate', this._refreshButtonClicked.bind(this));
+                this.commands.removeAllButton.connect('activate', this._removeAllClicked.bind(this));
+                this.commands.markAllReadButton.connect('activate', this._markAllReadClicked.bind(this));
+                this.commands.cleanIgnoreListButton.connect('activate', this._cleanIgnoreListClicked.bind(this));
+                this.commands.commandMenuItems.forEach(item => this.menu.addMenuItem(item));
             }
             _refreshButtonClicked() {
                 if (this._refreshing || !this._isMainPrefsValid) return;
@@ -257,7 +257,7 @@ function enable() {
                     }
                 }
                 if (this.commands && this.commands.refreshButton) {
-                    this.commands.refreshButton.icon.icon_name = 'content-loading-symbolic';
+                    this.commands.refreshButton.icon_name = 'content-loading-symbolic';
                 }
                 let filters = [];
                 let srcFilters = this._settings.get_strv('filters');
@@ -414,7 +414,8 @@ function enable() {
                 }
                 this._issuesStorage.save();
                 if (this.commands && this.commands.refreshButton && this.commands.refreshButton.icon)
-                    this.commands.refreshButton.icon.icon_name = 'view-refresh-symbolic';
+                    // TODO it's not visible since whole popup is closed
+                    this.commands.refreshButton.icon_name = 'view-refresh-symbolic';
             }
             _buildRedmineUrl() {
                 let redmineUrl = this._settings.get_string('redmine-url');

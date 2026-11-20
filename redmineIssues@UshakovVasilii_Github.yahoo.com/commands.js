@@ -1,13 +1,12 @@
 const { Clutter, St } = imports.gi;
-const PopupMenu = imports.ui.popupMenu;
+const PopupImageMenuItem = imports.ui.popupMenu.PopupImageMenuItem;
 
 const Gettext = imports.gettext.domain('redmine-issues');
 const _ = Gettext.gettext;
 
 var Commands = class {
     constructor() {
-        this.commandMenuItem = new PopupMenu.PopupBaseMenuItem({reactive: false, can_focus: false});
-        this.commandMenuItem.vertical = true;
+        this.commandMenuItems = [];
 
         this.refreshButton = this._addButton('view-refresh-symbolic', _('Refresh'));
         this.preferencesButton = this._addButton('preferences-system-symbolic', _('Preferences'));
@@ -34,22 +33,17 @@ var Commands = class {
     }
 
     setMinWidth(width) {
-        this.commandMenuItem.style = 'min-width:' + width + 'px';
+        this.commandMenuItems.forEach(item => item.style = 'min-width:' + width + 'px');
     }
 
     _addButton(icon_name, label) {
-        const box = new St.BoxLayout({ style_class: 'ri-command-button-row' });
-        const icon = new St.Icon({ icon_name: icon_name, style_class: 'ri-issue-icon' });
-        box.add_child(icon);
-        box.add_child(new St.Label({ text: label }));
-        const btn = new St.Button({ child: box, });
-        btn.icon = icon; // keep reference for dynamic icon changes
-        this.commandMenuItem.add_child(btn);
-        return btn;
+        const menuItem = new PopupImageMenuItem(label, icon_name, {});
+        this.commandMenuItems.push(menuItem);
+        return menuItem;
     }
 
     destroy() {
-        this.commandMenuItem.destroy();
+        this.commandMenuItems.forEach(item => item.destroy());
     }
 
 };
