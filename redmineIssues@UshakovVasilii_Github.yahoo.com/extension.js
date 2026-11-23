@@ -2,7 +2,6 @@ const St = imports.gi.St;
 const PanelMenu = imports.ui.panelMenu;
 const PopupMenu = imports.ui.popupMenu;
 const Main = imports.ui.main;
-const MessageTray = imports.ui.messageTray;
 const Soup = imports.gi.Soup;
 const GLib = imports.gi.GLib;
 const Gio = imports.gi.Gio;
@@ -25,13 +24,6 @@ const _ = Gettext.gettext;
 
 let redmineIssues = null;
 let RedmineIssuesClass = null;
-
-const RISource = GObject.registerClass(
-class RISource extends MessageTray.Source {
-    _init() {
-        super._init(_('Redmine Issues'), 'redmine-issues');
-    }
-});
 
 function init() {
     ExtensionUtils.initTranslations();
@@ -56,7 +48,6 @@ function enable() {
         RedmineIssuesClass = GObject.registerClass(class RedmineIssues extends ButtonClass {
             _init() {
                 super._init(St.Align.START);
-                this._source = new RISource();
                 this._settings = ExtensionUtils.getSettings();
                 this._gicon_read = Gio.icon_new_for_string(Me.path + '/icons/redmine-issues-symbolic.svg');
                 this._gicon_unread = Gio.icon_new_for_string(Me.path + '/icons/redmine-issues-unread-symbolic.svg');
@@ -218,13 +209,6 @@ function enable() {
             }
             _onDestroy() {
                 this._debug('Destroy');
-                if (this._source) {
-                    try {
-                        this._source.destroy();
-                    } catch (e) {
-                        log("[redmine-issues] Warning: source already disposed");
-                    }
-                }
                 let settings = this._settings;
                 if (settings) {
                     this._settingChangedSignals.forEach(signal => {
@@ -381,9 +365,7 @@ function enable() {
                 })().catch(() => {});
             }
             _notify(message, details) {
-                if (!Main.messageTray.contains(this._source))
-                    Main.messageTray.add(this._source);
-                this._source.notify(new MessageTray.Notification(this._source, message, details));
+                Main.notify(message, details);
             }
             _continueOrFinishIssueLoading(id) {
                 if (this._bookmarkIssuesForCheck) {
