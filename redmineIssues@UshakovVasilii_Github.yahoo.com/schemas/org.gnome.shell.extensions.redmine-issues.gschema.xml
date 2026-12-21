@@ -3,7 +3,7 @@
 	<schema id="org.gnome.shell.extensions.redmine-issues" path="/org/gnome/shell/extensions/redmine-issues/">
 		<key name="redmine-url" type="s">
 			<default>'http://'</default>
-			<summary>Readmine URL</summary>
+			<summary>Redmine URL</summary>
 		</key>
 		<key name="api-access-key" type="s">
 			<default>''</default>
