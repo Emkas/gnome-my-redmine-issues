@@ -9,7 +9,7 @@ var IssueStorage = class {
 
     constructor() {
 
-        let path = GLib.build_pathv('/', [GLib.get_user_data_dir(), 'redmine-issues']);
+        let path = GLib.build_pathv('/', [GLib.get_user_data_dir(), 'my-redmine-issues']);
         if (!GLib.file_test(path, GLib.FileTest.EXISTS))
             GLib.mkdir_with_parents(path, 0o755);
 
@@ -48,7 +48,7 @@ var IssueStorage = class {
                 try {
                     this.issues = JSON.parse(dataString);
                 } catch (e) {
-                    log("[redmine-issues] Error parsing issues.json: " + e.message);
+                    log("[my-redmine-issues] Error parsing issues.json: " + e.message);
                     this.issues = {};
                 }
 
@@ -94,7 +94,7 @@ var IssueStorage = class {
                 try {
                     this.issuesIgnore = JSON.parse(ignoreString);
                 } catch (e) {
-                    log("[redmine-issues] Error parsing issues-ignore.json: " + e.message);
+                    log("[my-redmine-issues] Error parsing issues-ignore.json: " + e.message);
                     this.issuesIgnore = [];
                 }
             } else {
@@ -107,7 +107,7 @@ var IssueStorage = class {
 
     _debug(message) {
         if (this.debugEnabled)
-            log('[redmine-issues] ' + message);
+            log('[my-redmine-issues] ' + message);
     }
 
     save() {

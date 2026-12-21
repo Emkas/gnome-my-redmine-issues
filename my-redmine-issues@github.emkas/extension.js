@@ -40,7 +40,7 @@ function enable() {
     } catch (e) {}
 
     if (!ButtonClass) {
-        log("[redmine-issues] CRITICAL: Could not find a suitable Button class for PanelMenu.");
+        log("[my-redmine-issues] CRITICAL: Could not find a suitable Button class for PanelMenu.");
         return;
     }
 
@@ -49,8 +49,8 @@ function enable() {
             _init() {
                 super._init(St.Align.START);
                 this._settings = ExtensionUtils.getSettings();
-                this._gicon_read = Gio.icon_new_for_string(Me.path + '/icons/redmine-issues-symbolic.svg');
-                this._gicon_unread = Gio.icon_new_for_string(Me.path + '/icons/redmine-issues-unread-symbolic.svg');
+                this._gicon_read = Gio.icon_new_for_string(Me.path + '/icons/my-redmine-issues-symbolic.svg');
+                this._gicon_unread = Gio.icon_new_for_string(Me.path + '/icons/my-redmine-issues-unread-symbolic.svg');
                 this._extensionIcon = new St.Icon({
                     gicon: this._gicon_read,
                     style_class: 'system-status-icon'
@@ -583,14 +583,14 @@ function enable() {
                 this.menu.close();
             }
             _debug(message) {
-                if (this._debugEnabled) log('[redmine-issues] ' + message);
+                if (this._debugEnabled) log('[my-redmine-issues] ' + message);
             }
         });
     }
 
     redmineIssues = new RedmineIssuesClass();
-    Main.panel.addToStatusArea("redmine-issues", redmineIssues);
-    log('Redmine Issues extension enabled');
+    Main.panel.addToStatusArea("my-redmine-issues", redmineIssues);
+    log('My Redmine Issues extension enabled');
 }
 
 function disable() {
@@ -598,5 +598,5 @@ function disable() {
         redmineIssues.destroy();
         redmineIssues = null;
     }
-    log('Redmine Issues extension disabled');
+    log('My Redmine Issues extension disabled');
 }

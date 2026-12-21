@@ -4,7 +4,7 @@ const St = imports.gi.St;
 
 const ModalDialog = imports.ui.modalDialog;
 
-const Gettext = imports.gettext.domain('redmine-issues');
+const Gettext = imports.gettext.domain('my-redmine-issues');
 const _ = Gettext.gettext;
 
 var AddIssueDialog = GObject.registerClass(

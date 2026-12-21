@@ -1,0 +1,9 @@
+{
+    "shell-version": ["42"],
+    "uuid": "my-redmine-issues@github.emkas",
+    "name": "My Redmine Issues",
+    "description": "Monitoring Redmine issues by REST API",
+    "settings-schema": "org.gnome.shell.extensions.my-redmine-issues",
+    "gettext-domain": "my-redmine-issues",
+    "url": "https://github.com/Emkas/gnome-my-redmine-issues"
+}

@@ -1,5 +1,5 @@
 #!/bin/sh
-NAME=redmineIssues@UshakovVasilii_Github.yahoo.com
+NAME=my-redmine-issues@github.emkas
 cd $NAME
 zip -r $NAME.zip *
 cd ..

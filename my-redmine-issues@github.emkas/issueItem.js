@@ -2,7 +2,7 @@ const Clutter = imports.gi.Clutter;
 const St = imports.gi.St;
 const PopupMenu = imports.ui.popupMenu;
 
-const Gettext = imports.gettext.domain('redmine-issues');
+const Gettext = imports.gettext.domain('my-redmine-issues');
 const _ = Gettext.gettext;
 
 const ExtensionUtils = imports.misc.extensionUtils;

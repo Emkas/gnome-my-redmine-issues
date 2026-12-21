@@ -1,7 +1,7 @@
 const { Clutter, St } = imports.gi;
 const PopupImageMenuItem = imports.ui.popupMenu.PopupImageMenuItem;
 
-const Gettext = imports.gettext.domain('redmine-issues');
+const Gettext = imports.gettext.domain('my-redmine-issues');
 const _ = Gettext.gettext;
 
 var Commands = class {
