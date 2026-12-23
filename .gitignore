@@ -1,1 +1,4 @@
 *.zip
+# For shexli verification
+/.python-version
+/venv/*
